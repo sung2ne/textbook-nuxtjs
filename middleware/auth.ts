@@ -1,6 +1,6 @@
-export default defineNuxtRouteMiddleware((to, from) => {
-  const token = useCookie('auth_token')
-  if (!token.value) {
+export default defineNuxtRouteMiddleware(() => {
+  const authStore = useAuthStore()
+  if (!authStore.isLoggedIn) {
     return navigateTo('/login')
   }
 })

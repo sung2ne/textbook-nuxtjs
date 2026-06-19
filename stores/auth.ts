@@ -1,15 +1,20 @@
-import { defineStore } from 'pinia'
-
 export const useAuthStore = defineStore('auth', () => {
-  const user = ref<{ id: number; name: string } | null>(null)
-  const isLoggedIn = computed(() => user.value !== null)
+  const user = ref<{ id: number; email: string; name: string } | null>(null)
+  const isLoggedIn = computed(() => !!user.value)
 
-  function login(userData: { id: number; name: string }) {
-    user.value = userData
+  async function login(email: string, password: string) {
+    const data = await $fetch('/api/auth/login', {
+      method: 'POST',
+      body: { email, password }
+    })
+    user.value = data.user
+    await navigateTo('/')
   }
 
-  function logout() {
+  async function logout() {
+    await $fetch('/api/auth/logout', { method: 'POST' })
     user.value = null
+    await navigateTo('/login')
   }
 
   return { user, isLoggedIn, login, logout }
